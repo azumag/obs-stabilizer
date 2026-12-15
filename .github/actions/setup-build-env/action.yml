@@ -73,6 +73,29 @@ runs:
         cmake -P cmake/FetchWindowsOBS.cmake
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+    - name: Set vcpkg environment variables
+      if: inputs.platform == 'windows'
+      shell: powershell
+      run: |
+        echo "VCPKG_ROOT=C:\vcpkg" >> $env:GITHUB_ENV
+        echo "VCPKG_DEFAULT_BINARY_CACHE=C:\vcpkg\archives" >> $env:GITHUB_ENV
+        # The vcpkg commit every Windows job builds its packages from; see
+        # scripts/pin-vcpkg.ps1 for why the image's own clone is not used as-is.
+        # 828c4e248a is the commit windows-2025-vs2026 20261207.335 ships, so
+        # pinning it kept the versions that produced the DLLs listed in
+        # scripts/windows-package-dlls.txt (zlib 1.4, opencv 4.14.0, ...).
+        # To update: change the SHA, expect the next run to rebuild every
+        # package (about 45 minutes), and update the DLL list if the
+        # packaging gate reports a renamed DLL.
+        echo "VCPKG_COMMIT=828c4e248a7f60233c957a81b24559d30b2235dc" >> $env:GITHUB_ENV
+
+    # Runs before the cache restore so that, on a machine without vcpkg, the
+    # clone goes into an empty directory rather than one holding the cache.
+    - name: Pin vcpkg
+      if: inputs.platform == 'windows'
+      shell: powershell
+      run: ./scripts/pin-vcpkg.ps1 -Root $env:VCPKG_ROOT -Commit $env:VCPKG_COMMIT
+
     - name: Cache vcpkg packages
       if: inputs.platform == 'windows'
       uses: actions/cache@v4
@@ -81,19 +104,15 @@ runs:
           C:\vcpkg\installed
           C:\vcpkg\buildtrees
           C:\vcpkg\downloads
-        key: vcpkg-${{ runner.os }}-${{ hashFiles('.github/actions/setup-build-env/action.yml') }}
+        # The fallback stays within one vcpkg commit. The install step below
+        # skips vcpkg when the headers exist, and classic-mode vcpkg keeps
+        # already-installed packages anyway, so a tree restored from another
+        # commit would keep that commit's versions and defeat the pin.
+        key: vcpkg-${{ runner.os }}-${{ env.VCPKG_COMMIT }}-${{ hashFiles('.github/actions/setup-build-env/action.yml') }}
         restore-keys: |
-          vcpkg-${{ runner.os }}-
+          vcpkg-${{ runner.os }}-${{ env.VCPKG_COMMIT }}-
 
-    - name: Set VCPKG_ROOT environment variable
-      if: inputs.platform == 'windows'
-      shell: powershell
-      run: |
-        echo "VCPKG_ROOT=C:\vcpkg" >> $env:GITHUB_ENV
-        New-Item -ItemType Directory -Force -Path "C:\vcpkg\archives" | Out-Null
-        echo "VCPKG_DEFAULT_BINARY_CACHE=C:\vcpkg\archives" >> $env:GITHUB_ENV
-
-    - name: Install vcpkg and OpenCV (Windows)
+    - name: Install vcpkg packages (Windows)
       if: inputs.platform == 'windows'
       shell: powershell
       run: |
@@ -105,20 +124,9 @@ runs:
         if ($openCvReady -and $gTestReady -and $jsonReady) {
           Write-Host "Required vcpkg packages found, skipping installation"
         } else {
-          Write-Host "Installing vcpkg..."
-          if (-not (Test-Path "C:\vcpkg")) {
-            git clone https://github.com/Microsoft/vcpkg.git C:\vcpkg
-            cd C:\vcpkg
-            .\bootstrap-vcpkg.bat -disableMetrics
-            .\vcpkg integrate install
-          } else {
-            cd C:\vcpkg
-            if (-not (Test-Path ".\vcpkg.exe")) {
-              .\bootstrap-vcpkg.bat -disableMetrics
-            }
-          }
-          
+          New-Item -ItemType Directory -Force -Path $env:VCPKG_DEFAULT_BINARY_CACHE | Out-Null
           Write-Host "Installing OpenCV calib3d, GTest, and nlohmann-json via vcpkg..."
-          .\vcpkg install "opencv[calib3d]:x64-windows" gtest:x64-windows nlohmann-json:x64-windows
+          & "$env:VCPKG_ROOT\vcpkg.exe" install "opencv[calib3d]:x64-windows" gtest:x64-windows nlohmann-json:x64-windows
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Write-Host "OpenCV, GTest, and nlohmann-json installed successfully"
         }
