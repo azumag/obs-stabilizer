@@ -47,6 +47,7 @@ flowchart LR
 - A C++17 compiler
 - OpenCV with core, imgproc, video, calib3d, features2d, and flann components
 - GoogleTest for the test target
+- nlohmann/json headers for the preset manager (every build)
 - Ninja or another supported CMake generator
 - OBS headers and libraries for plugin builds
 
@@ -91,6 +92,8 @@ After building on Windows, `./scripts/package-windows.ps1` checks the exact `bui
 **OpenCV not found**: on macOS, `brew install opencv` and, if CMake still can't locate it, pass `-DOpenCV_DIR=/opt/homebrew/lib/cmake/opencv4` (Intel Homebrew: `/usr/local/lib/cmake/opencv4`). On Ubuntu/Linux, `sudo apt install libopencv-dev pkg-config`. On Windows, `vcpkg install opencv[core,imgproc,video,calib3d,features2d,flann]`.
 
 **GoogleTest not found**: `find_package(GTest REQUIRED)` runs unconditionally, so it must be installed even for a plugin-only build — `brew install googletest` on macOS, `sudo apt install libgtest-dev` on Ubuntu/Linux, or `vcpkg install gtest` on Windows.
+
+**nlohmann/json not found**: `src/core/preset_manager.cpp` includes `<nlohmann/json.hpp>` and is compiled into every build, so configure stops when the header is missing — `brew install nlohmann-json` on macOS, `sudo apt install nlohmann-json3-dev` on Ubuntu/Linux, or `vcpkg install nlohmann-json` on Windows. For a copy outside the default search paths, pass `-DNLOHMANN_JSON_INCLUDE_DIR=/path/to/include` (the directory that contains `nlohmann/json.hpp`).
 
 ## Testing
 

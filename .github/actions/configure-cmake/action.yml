@@ -11,6 +11,10 @@ runs:
       shell: bash
       run: cmake -P tests/test_obs_dependency.cmake
 
+    - name: Test missing nlohmann/json contract
+      shell: bash
+      run: cmake -P tests/test_nlohmann_json_dependency.cmake
+
     - name: Configure CMake (Unix)
       if: inputs.platform != 'windows'
       shell: bash

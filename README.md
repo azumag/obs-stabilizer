@@ -88,6 +88,7 @@ Notes on reading these numbers:
 - CMake 3.16+ and a C++17 compiler
 - OpenCV 4.5+ with the `core imgproc video calib3d features2d flann` components
 - GoogleTest (required at configure time)
+- nlohmann/json headers (required at configure time)
 
 ## Installation
 
@@ -130,13 +131,14 @@ cmake -S . -B build
 cmake --build build
 ```
 
-macOS/Ubuntu need `cmake`, `pkg-config`, `opencv`, and `googletest` installed
-beforehand (`brew install cmake pkg-config opencv googletest` / `sudo apt
-install cmake pkg-config libopencv-dev libgtest-dev`); Windows can use vcpkg.
+macOS/Ubuntu need `cmake`, `pkg-config`, `opencv`, `googletest`, and
+`nlohmann-json` installed beforehand (`brew install cmake pkg-config opencv
+googletest nlohmann-json` / `sudo apt install cmake pkg-config libopencv-dev
+libgtest-dev nlohmann-json3-dev libobs-dev`); Windows can use vcpkg.
 On macOS the build fetches OBS's own headers automatically over the network
-during configure. If the build fails to find OBS, OpenCV, or GTest, see the
-build troubleshooting section in
-[docs/DEVELOPER_GUIDE.md](docs/DEVELOPER_GUIDE.md).
+during configure; on Ubuntu they come from `libobs-dev`. If the build fails
+to find OBS, OpenCV, GTest, or nlohmann/json, see the build troubleshooting
+section in [docs/DEVELOPER_GUIDE.md](docs/DEVELOPER_GUIDE.md).
 
 ## Usage
 

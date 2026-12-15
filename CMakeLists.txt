@@ -17,24 +17,7 @@ option(OPENCV_STATIC_LINKING "Link OpenCV statically (for deployment)" OFF)
 find_package(OpenCV REQUIRED COMPONENTS core imgproc video calib3d features2d flann)
 include_directories(SYSTEM ${OpenCV_INCLUDE_DIRS})
 
-# --- nlohmann/json Dependency (for PresetManager) ---
-find_path(NLOHMANN_JSON_INCLUDE_DIR nlohmann/json.hpp
-    PATHS
-        /opt/homebrew/include  # macOS Homebrew (Apple Silicon)
-        /usr/local/include      # macOS Homebrew (Intel)
-        /usr/include           # Linux system
-        C:/vcpkg/installed/x64-windows/include  # Windows vcpkg
-        $ENV{VCPKG_ROOT}/installed/x64-windows/include  # Windows vcpkg (environment variable)
-        ${CMAKE_SOURCE_DIR}/include
-)
-
-if(NLOHMANN_JSON_INCLUDE_DIR)
-    include_directories(SYSTEM ${NLOHMANN_JSON_INCLUDE_DIR})
-    message(STATUS "Found nlohmann/json: ${NLOHMANN_JSON_INCLUDE_DIR}")
-else()
-    message(WARNING "nlohmann/json not found, PresetManager will not work in standalone mode")
-endif()
-
+include(cmake/NlohmannJsonDependency.cmake)
 include(cmake/OBSDependencies.cmake)
 
 # --- Include Directories ---
@@ -263,6 +246,8 @@ endif()
      add_test(NAME stabilizer_unit_tests COMMAND stabilizer_tests)
      add_test(NAME obs_dependency_contract
          COMMAND ${CMAKE_COMMAND} -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_obs_dependency.cmake)
+     add_test(NAME nlohmann_json_dependency_contract
+         COMMAND ${CMAKE_COMMAND} -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_nlohmann_json_dependency.cmake)
      if(UNIX)
          add_test(
              NAME macos_packaging_scripts
