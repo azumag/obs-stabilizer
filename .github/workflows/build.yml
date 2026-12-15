@@ -51,6 +51,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Runs before setup, which relies on the same script to pin vcpkg.
+      - name: Test vcpkg pin
+        shell: powershell
+        run: ./tests/test_pin_vcpkg.ps1
+
       - name: Setup build environment
         uses: ./.github/actions/setup-build-env
         with:
