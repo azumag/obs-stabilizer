@@ -246,6 +246,8 @@ endif()
      add_test(NAME stabilizer_unit_tests COMMAND stabilizer_tests)
      add_test(NAME obs_dependency_contract
          COMMAND ${CMAKE_COMMAND} -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_obs_dependency.cmake)
+     add_test(NAME nlohmann_json_dependency_contract
+         COMMAND ${CMAKE_COMMAND} -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_nlohmann_json_dependency.cmake)
      if(UNIX)
          add_test(
              NAME macos_packaging_scripts

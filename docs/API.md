@@ -111,7 +111,7 @@ Declared in `src/core/preset_manager.*`.
 
 ### Purpose
 
-Serializes and loads named parameter sets. JSON support depends on the nlohmann/json headers found during configuration.
+Serializes and loads named parameter sets as JSON using nlohmann/json, which is required at configure time.
 
 Callers should:
 

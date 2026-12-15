@@ -29,6 +29,7 @@ string(FIND "${output}${error}" "nlohmann/json is required" missing_message)
 if(result EQUAL 0 OR missing_message EQUAL -1)
     message(FATAL_ERROR "Missing nlohmann/json did not fail at configure time:\n${output}${error}")
 endif()
+set(missing_output "${output}${error}")
 
 # Header present: the same module must configure successfully and use it.
 execute_process(COMMAND "${CMAKE_COMMAND}" -S "${root}/source" -B "${root}/build-present"
@@ -39,4 +40,6 @@ if(NOT result EQUAL 0 OR NOT "${output}" MATCHES "Found nlohmann/json: [^\n]*/pr
 endif()
 
 file(REMOVE_RECURSE "${root}")
+# Echo the captured error so CI logs show the exact message users get.
+message(STATUS "Configure output without nlohmann/json:\n${missing_output}")
 message(STATUS "nlohmann/json dependency regression passed: configure fails without the header and succeeds with it")
