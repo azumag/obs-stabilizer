@@ -14,31 +14,22 @@ Thank you for your interest in contributing to the OBS Stabilizer Plugin! This d
 
 ### Prerequisites
 
-- CMake 3.28+
-- C++17 compatible compiler
-- Qt6 development libraries
-- OpenCV 4.5+ (4.5-4.8 recommended)
-- OBS Studio 30.0+
+The dependencies are listed once, in [README.md](README.md#requirements), with
+the install commands for each platform under
+[Building from source](README.md#building-from-source). The
+[Developer Guide](docs/DEVELOPER_GUIDE.md#development-setup) covers the OBS
+development files that plugin builds need, `-DBUILD_STANDALONE=ON` builds
+without OBS, and build troubleshooting.
 
-### Building
+### Building and Testing
 
 ```bash
-# Configure and build
-cmake -B build
+cmake -S . -B build
 cmake --build build
-
-# Or use make directly
-cmake -B build
-make -C build
-
-# Alternative: Configure and build in current directory
-cmake .
-make
-
-# Test
-./scripts/run-tests.sh
-cd build && ./stabilizer_tests
+./build/stabilizer_tests
 ```
+
+See [Testing](docs/DEVELOPER_GUIDE.md#testing) for focused test runs.
 
 ## Code Style
 
