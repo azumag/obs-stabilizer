@@ -10,10 +10,14 @@ Typical uses include handheld cameras, IRL streaming, webcams mounted on moving 
 
 ### Windows
 
-1. Download the Windows release artifact.
-2. Copy the plugin binary and data files into the matching OBS plugin directories.
-3. Restart OBS Studio.
-4. Confirm that **Video Stabilizer** appears under source filters.
+1. Download `obs-stabilizer-windows.zip` from the release page.
+2. Before extracting, right-click the zip, open **Properties**, and tick **Unblock** if it is shown. Windows marks files downloaded from the internet, and DLLs extracted from a blocked zip can be silently refused by OBS. If you already extracted the files, delete them, unblock the zip, and extract again.
+3. Extract the zip. Inside there is a single `obs-stabilizer` folder containing `obs-plugins/64bit/` with the plugin DLL (`obs-stabilizer-opencv.dll`) and its runtime DLLs. There is no separate data folder — the plugin ships binary files only.
+4. Copy the **contents** of `obs-stabilizer/obs-plugins/64bit` into your OBS installation's `obs-plugins/64bit` directory, typically `C:\Program Files\obs-studio\obs-plugins\64bit` (administrator rights required). All DLLs must sit directly in that directory beside `obs-stabilizer-opencv.dll` — not in a nested subfolder.
+5. Restart OBS Studio.
+6. Confirm that **Video Stabilizer** appears under source filters.
+
+The release is x64 only. It cannot load in an ARM64 build of OBS.
 
 ### macOS
 
@@ -162,6 +166,18 @@ The plugin can process high-resolution input, but performance depends on hardwar
 ### Are settings applied immediately?
 
 Filter settings are intended to apply during operation. Large changes may cause the tracker to reinitialize.
+
+## Troubleshooting
+
+### The filter does not appear in the list (Windows)
+
+Work through these in order; they cover the causes seen most often.
+
+1. **Check the placement.** Open `C:\Program Files\obs-studio\obs-plugins\64bit` and confirm that `obs-stabilizer-opencv.dll` sits there directly, beside the `opencv_*` DLLs — not inside an extra `obs-stabilizer` or `obs-plugins` subfolder. A correct install adds the DLLs to the existing `64bit` directory; it does not create new folders.
+2. **Unblock the files.** If the zip was not unblocked before extracting, Windows may refuse to load the DLLs. Delete the copied DLLs, right-click the zip, open **Properties**, tick **Unblock**, extract again, and copy fresh.
+3. **Check the architecture.** The release is x64 only. An ARM64 build of OBS cannot load it.
+4. **Install the Visual C++ redistributable.** The plugin needs the x64 **Visual C++ Redistributable for Visual Studio 2015-2022**. The OBS installer normally provides it, but a missing or damaged copy prevents the plugin from loading.
+5. **Read the OBS log.** In OBS open **Help > Log Files > View Current Log** and look for lines mentioning `obs-stabilizer` or `LoadLibrary` errors near the start of the file. Windows error `126` means a dependency DLL was not found; error `193` means an architecture mismatch. Include these lines when reporting a problem.
 
 ## Reporting problems
 
