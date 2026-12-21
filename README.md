@@ -142,9 +142,14 @@ section in [docs/DEVELOPER_GUIDE.md](docs/DEVELOPER_GUIDE.md).
 
 ## Usage
 
-1. Add or select a video source in OBS.
+1. Add or select an asynchronous video source in OBS, such as a camera/capture
+   device, media source, or VLC source.
 2. Open **Filters** for that source.
-3. Add **Video Stabilizer** as an effect filter.
+3. Add **Video Stabilizer** from the **Audio/Video filters** section. The
+   current plugin is an asynchronous raw-frame filter, so OBS does not list it
+   in the **Effect Filters** section. Many game, window, display, and browser
+   sources expose only effect filters; this version cannot be attached to
+   those sources.
 4. Choose a preset: **Streaming** for general use, **Gaming** when latency
    matters most, **Recording** when stronger smoothing is acceptable.
 5. Enable stabilization and adjust settings while watching the preview.
